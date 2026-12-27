@@ -10,6 +10,8 @@ from src.core.updater_service import baixar_atualizacao
 from src.core.installer import preparar_atualizacao
 
 from updater import aplicar_atualizacao
+from src.views import layout
+
 
 
 
@@ -108,20 +110,18 @@ from updater import aplicar_atualizacao
 
 def iniciar_pdv():
 
-    ctk.set_appearance_mode("System")
-    ctk.set_default_color_theme("blue")
+    layout.configurar_aparencia()
 
     janela = ctk.CTk()
     janela.title("PDV Mercadinho")
+
+    # Inicializa as fontes após criar a janela principal
+    layout.configurar_fontes()
+
     # Abre em tela cheia
     janela.attributes("-fullscreen", True)
 
     pdv = PDV(janela)
     pdv.pack(fill="both", expand=True)
-
-    """ janela.after(
-        2000,
-        lambda: verificar_atualizacoes(janela)
-    ) """
 
     janela.mainloop()
