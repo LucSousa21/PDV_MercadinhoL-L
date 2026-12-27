@@ -1,4 +1,5 @@
 import customtkinter as ctk
+from tkinter import messagebox
 
 from decimal import Decimal
 
@@ -13,6 +14,9 @@ from src.views.janela_atualizacao import perguntar_atualizacao
 from src.core.impressora_service import ImpressaoService
 from src.views.cadastro_produto import abrir_cadastro
 from src.views.estoque_baixo import JanelaEstoqueBaixo
+from src.service.estoque_service import impressao_reposicao_estoque
+
+from src.views import layout
 
 
 class PDV(ctk.CTkFrame):
@@ -28,8 +32,10 @@ class PDV(ctk.CTkFrame):
         self.quantidade_pendente = 1
 
         self.fiado = 0
-
-        self.impressao_service = ImpressaoService()
+        self.impressao_service = ImpressaoService(
+            impressora="POS58 Printer",
+            largura_papel=58
+        )
 
         self._criar_interface()
         self._configurar_teclas()
@@ -65,10 +71,7 @@ class PDV(ctk.CTkFrame):
         titulo = ctk.CTkLabel(
             frame,
             text="CAIXA",
-            font=ctk.CTkFont(
-                size=28,
-                weight="bold",
-            ),
+            font=layout.FONTE_TITULO,
         )
 
         titulo.grid(
@@ -85,12 +88,10 @@ class PDV(ctk.CTkFrame):
             font=ctk.CTkFont(size=14),
         )
 
-        subtitulo.grid(
-            row=1,
-            column=0,
-            padx=20,
-            pady=(0, 15),
-            sticky="w",
+        subtitulo = ctk.CTkLabel(
+            frame,
+            text="PDV Mercadinho L&L",
+            font=layout.FONTE_SUBTITULO,
         )
 
     def _criar_area_produto(self):
@@ -109,7 +110,7 @@ class PDV(ctk.CTkFrame):
         self.label_status = ctk.CTkLabel(
             frame,
             text="Passe o código de barras ou digite para buscar",
-            font=ctk.CTkFont(size=16),
+            font=layout.FONTE_NORMAL,
         )
 
         self.label_status.grid(
@@ -123,8 +124,8 @@ class PDV(ctk.CTkFrame):
         self.entry_codigo = ctk.CTkEntry(
             frame,
             placeholder_text="Código de barras ou nome do produto",
-            height=45,
-            font=ctk.CTkFont(size=18),
+            height=layout.ALTURA_ENTRY,
+            font=layout.FONTE_NORMAL,
         )
 
         self.entry_codigo.grid(
@@ -157,10 +158,7 @@ class PDV(ctk.CTkFrame):
         cabecalho = ctk.CTkLabel(
             frame,
             text="Itens da venda",
-            font=ctk.CTkFont(
-                size=18,
-                weight="bold",
-            ),
+            font=layout.FONTE_SUBTITULO,
         )
 
         cabecalho.grid(
@@ -189,84 +187,159 @@ class PDV(ctk.CTkFrame):
             column=0,
             padx=15,
             pady=(5, 15),
-            sticky="ew",
+            sticky="ew"
         )
 
         frame.grid_columnconfigure(0, weight=1)
 
-        atalhos = ctk.CTkLabel(
+        # ==========================================
+        # BOTÕES DE ATALHO
+        # ==========================================
+
+        frame_botoes = ctk.CTkFrame(
             frame,
-            text=(
-                "F2 Buscar | F3 Cadastrar |  F4 Quantidade  |  "
-                "F6 Remover  |  F8 Cancelar  |  F10 Pagar | F12 Sair"
-            ),
-            font=ctk.CTkFont(size=22),
+            fg_color="transparent"
         )
 
-        atalhos.grid(
+        frame_botoes.grid(
             row=0,
             column=0,
-            padx=15,
+            padx=10,
             pady=10,
-            sticky="w",
+            sticky="w"
         )
+
+        botoes = [
+            ("F2 - BUSCAR", self._f2_buscar,
+            layout.COR_BOTAO_PRIMARIO,
+            layout.COR_BOTAO_PRIMARIO_HOVER),
+
+            ("F3 - CADASTRAR", self._f3_cadastrar_produto,
+            layout.COR_BOTAO_PRIMARIO,
+            layout.COR_BOTAO_PRIMARIO_HOVER),
+
+            ("F4 - QUANTIDADE", self._f4_quantidade,
+            layout.COR_BOTAO_SECUNDARIO,
+            layout.COR_BOTAO_SECUNDARIO_HOVER),
+
+            ("F6 - REMOVER", self._f6_remover,
+            layout.COR_BOTAO_AVISO,
+            layout.COR_BOTAO_AVISO_HOVER),
+
+            ("F8 - CANCELAR", self._f8_cancelar,
+            layout.COR_BOTAO_PERIGO,
+            layout.COR_BOTAO_PERIGO_HOVER),
+
+            ("F10 - PAGAR", self._f10_pagamento,
+            layout.COR_BOTAO_SUCESSO,
+            layout.COR_BOTAO_SUCESSO_HOVER),
+
+            ("F12 - SAIR", self._f12_encerrar,
+            layout.COR_BOTAO_SECUNDARIO,
+            layout.COR_BOTAO_SECUNDARIO_HOVER),
+        ]
+
+        for texto, comando, cor, cor_hover in botoes:
+
+            botao = ctk.CTkButton(
+                frame_botoes,
+                text=texto,
+                font=layout.FONTE_BOTAO,
+                height=layout.ALTURA_BOTAO_ATALHO,
+                fg_color=cor,
+                hover_color=cor_hover,
+                text_color=layout.COR_TEXTO_BOTAO,
+                command=comando
+            )
+
+            botao.pack(
+                side="left",
+                padx=4
+            )
+
+        
+        # ==========================================
+        # TOTAL DA VENDA
+        # ==========================================
+
+        frame_total = ctk.CTkFrame(
+            frame,
+            fg_color="#E8F5E9",
+            corner_radius=12,
+            border_width=2,
+            border_color="#218838"
+        )
+
+        frame_total.grid(
+            row=0,
+            column=1,
+            padx=20,
+            pady=10,
+            sticky="nsew"
+        )
+
+        self.label_total = ctk.CTkLabel(
+            frame_total,
+            text="TOTAL DA VENDA\nR$ 0,00",
+            font=layout.FONTE_DESTAQUE,
+            text_color="#176B2B"
+        )
+
+        self.label_total.pack(
+            padx=30,
+            pady=18
+        )
+
+        # ==========================================
+        # AVISO DE FIADO
+        # ==========================================
 
         self.label_fiado = ctk.CTkLabel(
             frame,
             text="",
-            font=ctk.CTkFont(
-                size=16,
-                weight="bold",
-            ),
-            text_color="#E6A23C",
+            font=layout.FONTE_NORMAL,
+            text_color=layout.COR_BOTAO_AVISO
         )
 
         self.label_fiado.grid(
             row=1,
             column=0,
             padx=15,
-            pady=(0, 10),
-            sticky="w",
+            pady=(0, 5),
+            sticky="w"
         )
 
-        self.label_total = ctk.CTkLabel(
-            frame,
-            text="TOTAL: R$ 0,00",
-            font=ctk.CTkFont(
-                size=35,
-                weight="bold",
-            ),
-        )
-
-        self.label_total.grid(
-            row=0,
-            column=1,
-            padx=20,
-            pady=10,
-        )
+        # ==========================================
+        # DIREITOS AUTORAIS
+        # ==========================================
 
         direitos = ctk.CTkLabel(
             frame,
             text="© 2026 Lucas Carvalho | Todos os direitos reservados.",
-            font=ctk.CTkFont(size=11, weight="normal"),
+            font=ctk.CTkFont(size=11),
             text_color="#A0A0A0"
-
         )
+
         direitos.grid(
-            row=1,
+            row=2,
             column=0,
-            columnspan=3,
+            columnspan=2,
             padx=20,
-            pady=(0, 10),
+            pady=(0, 5),
             sticky="ew"
         )
-    
+
     # ==========================================================
     # TECLADO
     # ==========================================================
 
     def _configurar_teclas(self):
         janela = self.winfo_toplevel()
+
+        janela.bind(
+            "<F1>",
+            self._f1_imprimir_reposicao,
+        )
 
         janela.bind(
             "<F2>",
@@ -309,6 +382,41 @@ class PDV(ctk.CTkFrame):
             "<Escape>",
             self._escape,
         )
+
+    def _f1_imprimir_reposicao(self, event=None):
+
+        confirmar = ctk.CTkInputDialog(
+            text="Digite o código de impressão:",
+            title="Reposição de estoque",
+        )
+
+        resposta = confirmar.get_input()
+
+        if resposta is None:
+            return
+
+        if resposta.strip() != "278":
+            return
+
+        conteudo = impressao_reposicao_estoque()
+
+        resultado = self.impressao_service.imprimir_texto(conteudo)
+
+        if resultado["sucesso"]:
+            messagebox.showinfo(
+                "Reposição de estoque",
+                "Lista de reposição preparada com sucesso!"
+            )
+            self.label_status.configure(
+                text="Lista de reposição preparada com sucesso."
+            )
+        else:
+            messagebox.showerror(
+                "Erro na impressão",
+                resultado["mensagem"]
+            )
+            
+        
 
     def _f2_buscar(self, event=None):
         self.entry_codigo.focus_set()
