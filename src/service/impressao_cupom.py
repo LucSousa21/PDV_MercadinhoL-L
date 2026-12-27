@@ -1,4 +1,4 @@
-
+from datetime import datetime
 from decimal import Decimal
 
 
@@ -31,8 +31,10 @@ class ImpressaoCupom:
         linhas.append("COMPROVANTE DE VENDA".center(largura))
 
         linhas.append(f"Venda: {venda.id}")
+        data_atual = datetime.now()
+
         linhas.append(
-            f"Data: {venda.data.strftime('%d/%m/%Y %H:%M')}"
+            f"Data: {data_atual.strftime('%d/%m/%Y %H:%M')}"
         )
 
         linhas.append("=" * largura)

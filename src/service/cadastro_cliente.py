@@ -17,7 +17,7 @@ def cadastrar_cliente(cliente: ClienteCreate):
         session.close() """
 
 from src.database.criar_banco import SessionLocal
-from src.model.models import Cliente
+from src.model.ClienteModel import Cliente
 from src.schemas.clientes import ClienteCreate, ClienteResponse
 
 

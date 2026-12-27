@@ -86,7 +86,9 @@ def registrar_venda(venda: VendaCreate):
 from decimal import Decimal
 
 from src.database.criar_banco import SessionLocal
-from src.model.models import ItemVenda, Produto, Venda
+from src.model.ItemVendaModel import ItemVenda
+from src.model.PordutoModel import Produto
+from src.model.VendaModel import Venda
 from src.schemas.vendas import VendaCreate, VendaResponse
 
 

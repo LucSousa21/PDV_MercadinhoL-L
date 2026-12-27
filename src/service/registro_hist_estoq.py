@@ -17,7 +17,7 @@ def cadastrar_movimentacao(produto: MovimentacaoEstoqueCreate):
         session.close() """
 
 from src.database.criar_banco import SessionLocal
-from src.model.models import MovimentacaoEstoque
+from src.model.MovimentacaoEstoqueModel import MovimentacaoEstoque
 from src.schemas.mov_estoque import (
     MovimentacaoEstoqueCreate,
     MovimentacaoEstoqueResponse,

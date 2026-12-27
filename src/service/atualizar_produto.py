@@ -1,5 +1,5 @@
 from src.database.criar_banco import SessionLocal
-from src.model.models import Produto
+from src.model.PordutoModel import Produto
 from src.schemas.produtos import (
     ProdutoCreate,
     ProdutoResponse,

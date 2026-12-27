@@ -33,7 +33,7 @@ def exibir_produto(info_produto: str) -> ProdutoResponse | None:
 from sqlalchemy import or_, select
 
 from src.database.criar_banco import SessionLocal
-from src.model.models import Produto
+from src.model.PordutoModel import Produto
 from src.schemas.produtos import ProdutoResponse
 
 
