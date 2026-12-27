@@ -1,4 +1,3 @@
-
 import os
 import sys
 import shutil
@@ -10,12 +9,10 @@ from sqlalchemy.orm import sessionmaker
 from src.model.base import Base
 
 # Registra os modelos no SQLAlchemy
-from src.model.models import (
-    Cliente,
-    ItemVenda,
-    Produto,
-    Venda,
-)
+from src.model.ClienteModel import Cliente
+from src.model.ItemVendaModel import ItemVenda
+from src.model.PordutoModel import Produto
+from src.model.VendaModel import Venda
 
 
 # =====================================================
